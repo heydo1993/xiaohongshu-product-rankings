@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书电子资料销量榜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#202332;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}main,nav div{max-width:1100px;margin:auto;padding-inline:24px}nav{background:#fff;border-bottom:1px solid #e7e9f0}nav div{display:flex;align-items:center;gap:12px;height:62px;font-weight:700}.mark{width:14px;height:14px;border-radius:5px;background:#f44966;box-shadow:0 0 0 5px #ffedf1;margin-right:4px}header{padding:36px 0 26px}h1{font-size:clamp(29px,5vw,46px);letter-spacing:-.04em;margin:0 0 8px}p{margin:0;color:#515969}.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:19px;font-size:14px}.pill{border-radius:30px;background:#ffedf1;color:#a5193a;padding:4px 12px;font-weight:700}.panel{background:white;border:1px solid #e4e7ef;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #20233208}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px}.tabs,.actions{display:flex;flex-wrap:wrap;gap:8px}button,input{font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;border:1px solid #dce0ea;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#262938;color:white;border-color:#262938}button:disabled{opacity:.6;cursor:wait}input{max-width:100%}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:14px 16px;border-top:1px solid #edf0f5}th{background:#fafbfe;color:#515969;font-size:14px}td:first-child{color:#687082;width:82px}td:nth-child(2){font-weight:600;overflow-wrap:anywhere}td:nth-child(n+3){white-space:nowrap;font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}td:last-child{font-weight:750;color:#ac1e41}td a{color:inherit}small{display:block;color:#606879;font-size:13px;font-weight:400}footer{padding:14px 0 28px;font-size:14px;color:#515969}@media(max-width:520px){main,nav div{padding-inline:12px}header{padding-top:24px}th,td{padding:11px 8px}td:first-child{width:auto}}
+</style>
+<nav><div><span class="mark" aria-hidden="true"></span>竞品选品</div></nav>
+<main>
+<header><h1>小红书电子资料销量榜</h1><p>每类收录 10 条，按公开榜单的昨日动销排序。</p><div class="meta"><span class="pill" id="mode">正在读取</span><span id="source"></span><span id="updated"></span></div></header>
+<section class="panel" aria-label="商品销量排名">
+<div class="toolbar"><div class="tabs" id="tabs" aria-label="资料类别"></div><div class="actions"><input id="query" type="search" placeholder="搜索资料标题" aria-label="搜索资料标题"><button id="refresh">刷新数据</button></div></div>
+<table><thead><tr><th scope="col">序号</th><th scope="col">资料标题</th><th scope="col">售价</th><th scope="col" id="metric">销量</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<footer id="status" role="status"></footer>
+</main>
+<script>
+const byId = (id) => document.getElementById(id);
+const config = { url: './rankings.json', interval: 60000 };
+const snapshot = {
+  "mode": "source",
+  "source": "公开榜单样本 · 异常及缺失销量未参与排名",
+  "metric": "昨日动销",
+  "updatedAt": "2026-11-28T06:40:04+08:00",
+  "items": [
+    {
+      "title": "【期中】试后分析家长会：家校携手同心，共育繁花39页ppt+讲稿",
+      "category": "K12 教辅",
+      "price": 6.8,
+      "sales": 104,
+      "salesDisplay": "104"
+    },
+    {
+      "title": "初中【期中家长会】精品ppt送发言稿（含初一初二初三各科）",
+      "category": "K12 教辅",
+      "price": 9.99,
+      "sales": 78,
+      "salesDisplay": "78"
+    },
+    {
+      "title": "初中练习单元期中期末月考检测卷初一初二初三多版本【电子版】",
+      "category": "K12 教辅",
+      "price": 19.8,
+      "sales": 45,
+      "salesDisplay": "45"
+    },
+    {
+      "title": "人教版初中美术课件PPT（单个课件+单元教案+课时教案）永久可用",
+      "category": "K12 教辅",
+      "price": 12.8,
+      "sales": 38,
+      "salesDisplay": "38"
+    },
+    {
+      "title": "小学期中家长会PPT课件完整版（可编辑，可修改）",
+      "category": "K12 教辅",
+      "price": 6.8,
+      "sales": 29,
+      "salesDisplay": "29"
+    },
+    {
+      "title": "2026初中各科7-9年级睡前默写小纸条含答案电子文档【网盘发货】",
+      "category": "K12 教辅",
+      "price": 2.9,
+      "sales": 27,
+      "salesDisplay": "27"
+    },
+    {
+      "title": "“高级感”中考英语作文（高级表达+高分句型）word版",
+      "category": "K12 教辅",
+      "price": 14.9,
+      "sales": 25,
+      "salesDisplay": "25"
+    },
+    {
+      "title": "初中语文古诗词文言文理解性默写专项练习七八九年级上下册",
+      "category": "K12 教辅",
+      "price": 1.9,
+      "sales": 22,
+      "salesDisplay": "22"
+    },
+    {
+      "title": "小学英语家长会-英爱相聚，语你共育PPT+发言稿赠暖场视频",
+      "category": "K12 教辅",
+      "price": 6.8,
+      "sales": 20,
+      "salesDisplay": "20"
+    },
+    {
+      "title": "初中高中班主任尖子生会议做班级领头羊主题班会课件教案",
+      "category": "K12 教辅",
+      "price": 8.88,
+      "sales": 15,
+      "salesDisplay": "15"
+    },
+    {
+      "title": "2027省考选岗必备-历年进面分+岗位表汇总数据整理 · 电子版模板",
+      "category": "职场求职",
+      "price": 2.98,
+      "sales": 19,
+      "salesDisplay": "19"
+    },
+    {
+      "title": "多模态+大模型2本学习笔记=大厂一天的实习工资",
+      "category": "职场求职",
+      "price": 368.0,
+      "sales": 7,
+      "salesDisplay": "7"
+    },
+    {
+      "title": "26届/27届秋招/春招/实习校招汇总表",
+      "category": "职场求职",
+      "price": 19.9,
+      "sales": 5,
+      "salesDisplay": "5"
+    },
+    {
+      "title": "校招信息汇总表，25-27届适用，工作日每日更新，更新至2027年7月",
+      "category": "职场求职",
+      "price": 9.9,
+      "sales": 5,
+      "salesDisplay": "5"
+    },
+    {
+      "title": "嵌入式学习知识系统（学习路线/八股面经/智能答疑/求职信息差）",
+      "category": "职场求职",
+      "price": 99.0,
+      "sales": 4,
+      "salesDisplay": "4"
+    },
+    {
+      "title": "大模型0基础入门学习笔记+实践代码+面试真题",
+      "category": "职场求职",
+      "price": 219.0,
+      "sales": 3,
+      "salesDisplay": "3"
+    },
+    {
+      "title": "游戏策划运营系列求职精品课包（私信客服有惊喜）",
+      "category": "职场求职",
+      "price": 199.0,
+      "sales": 3,
+      "salesDisplay": "3"
+    },
+    {
+      "title": "25届/26届校招表，每日更新，25届/26届适用，拍下自动秒发",
+      "category": "职场求职",
+      "price": 9.9,
+      "sales": 1,
+      "salesDisplay": "1"
+    }
+  ]
+};
+const currency = new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
+const time = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Hong_Kong',dateStyle:'medium',timeStyle:'medium'});
+let data = snapshot;
+let category = null;
+let loading = false;
+let message = '';
+
+function renderTabs() {
+  const categories = [...new Set(data.items.map(item => item.category))];
+  if (!categories.includes(category)) category = null;
+  byId('tabs').replaceChildren(...[null,...categories].map(value => {
+    const button = document.createElement('button');
+    button.textContent = value ?? '全部';
+    button.setAttribute('aria-pressed', String(value === category));
+    button.onclick = () => {
+      category = value;
+      for (const tab of byId('tabs').children) tab.setAttribute('aria-pressed',String(tab === button));
+      renderRows();
+    };
+    return button;
+  }));
+}
+
+function renderRows() {
+  const query = byId('query').value.trim().toLocaleLowerCase('zh-CN');
+  const items = data.items.filter(item => (!category || item.category === category) &&
+    item.title.toLocaleLowerCase('zh-CN').includes(query)).sort((left,right) => right.sales-left.sales);
+  const rows = byId('rows');
+  rows.replaceChildren();
+  items.forEach((item,index) => {
+    const row = rows.insertRow();
+    row.insertCell().textContent = index+1;
+    const title = row.insertCell();
+    if (item.url) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.title;
+      title.append(link);
+    } else {
+      title.textContent = item.title;
+    }
+    const detail = document.createElement('small');
+    detail.textContent = [item.category,item.shop].filter(Boolean).join(' · ');
+    title.append(detail);
+    row.insertCell().textContent = currency.format(item.price);
+    row.insertCell().textContent = item.salesDisplay ?? item.salesDisplay ?? item.sales.toLocaleString('zh-CN');
+  });
+  if (!items.length) {
+    const cell = rows.insertRow().insertCell();
+    cell.colSpan = 4;
+    cell.textContent = '没有符合条件的商品。';
+  }
+  byId('status').textContent = [message, '共 '+items.length+' 条'].filter(Boolean).join(' · ');
+}
+
+function render() {
+  byId('mode').textContent = data.mode === 'demo' ? '演示数据' : '公开样本快照';
+  byId('source').textContent = '来源 '+data.source;
+  byId('updated').textContent = data.updatedAt ? '数据更新 '+time.format(new Date(data.updatedAt))+'（香港时间）' : '暂无真实数据更新时间';
+  byId('metric').textContent = data.metric;
+  renderTabs();
+  renderRows();
+}
+
+function validate(feed) {
+  const nonempty = value => typeof value === 'string' && !!value.trim();
+  if (!['demo','source'].includes(feed.mode) || !nonempty(feed.source) || !nonempty(feed.metric) ||
+      (feed.mode === 'source' && (!nonempty(feed.updatedAt) || !Number.isFinite(Date.parse(feed.updatedAt)))) ||
+      !Array.isArray(feed.items)) throw new Error('数据格式错误');
+  for (const item of feed.items) {
+    if (!item || !nonempty(item.title) || !nonempty(item.category) ||
+        !Number.isFinite(item.price) || item.price < 0 || !Number.isSafeInteger(item.sales) || item.sales < 0 ||
+        (item.url && new URL(item.url).protocol !== 'https:')) throw new Error('商品记录格式错误');
+  }
+  return feed;
+}
+
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  byId('refresh').disabled = true;
+  try {
+    if (location.protocol === 'file:') {
+      message = '当前展示已保存的数据快照。';
+    } else {
+      const response = await fetch(config.url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('读取失败');
+      data = validate(await response.json());
+      message = '近 7 天同口径数据不足，当前展示来源发布的昨日动销。';
+    }
+  } catch {
+    message = '数据刷新失败，当前展示上一次可用数据';
+  } finally {
+    loading = false;
+    byId('refresh').disabled = false;
+    render();
+  }
+}
+
+byId('query').addEventListener('input',renderRows);
+byId('refresh').addEventListener('click',refresh);
+render();
+refresh();
+if (location.protocol !== 'file:') setInterval(refresh,config.interval);
+</script>
+</html>
