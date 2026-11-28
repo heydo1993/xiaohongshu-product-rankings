@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小红书电子资料销量榜</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#202332;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}main,nav div{max-width:1100px;margin:auto;padding-inline:24px}nav{background:#fff;border-bottom:1px solid #e7e9f0}nav div{display:flex;align-items:center;gap:12px;height:62px;font-weight:700}.mark{width:14px;height:14px;border-radius:5px;background:#f44966;box-shadow:0 0 0 5px #ffedf1;margin-right:4px}header{padding:36px 0 26px}h1{font-size:clamp(29px,5vw,46px);letter-spacing:-.04em;margin:0 0 8px}p{margin:0;color:#515969}.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:19px;font-size:14px}.pill{border-radius:30px;background:#ffedf1;color:#a5193a;padding:4px 12px;font-weight:700}.panel{background:white;border:1px solid #e4e7ef;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #20233208}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px}.tabs,.actions{display:flex;flex-wrap:wrap;gap:8px}button,input{font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;border:1px solid #dce0ea;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#262938;color:white;border-color:#262938}button:disabled{opacity:.6;cursor:wait}input{max-width:100%}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:14px 16px;border-top:1px solid #edf0f5}th{background:#fafbfe;color:#515969;font-size:14px}td:first-child{color:#687082;width:82px}td:nth-child(2){font-weight:600;overflow-wrap:anywhere}td:nth-child(n+3){white-space:nowrap;font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}td:last-child{font-weight:750;color:#ac1e41}td a{color:inherit}small{display:block;color:#606879;font-size:13px;font-weight:400}footer{padding:14px 0 28px;font-size:14px;color:#515969}@media(max-width:520px){main,nav div{padding-inline:12px}header{padding-top:24px}th,td{padding:11px 8px}td:first-child{width:auto}}
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#202332;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}main,nav div{max-width:1100px;margin:auto;padding-inline:24px}nav{background:#fff;border-bottom:1px solid #e7e9f0}nav div{display:flex;align-items:center;gap:12px;height:62px;font-weight:700}.mark{width:14px;height:14px;border-radius:5px;background:#f44966;box-shadow:0 0 0 5px #ffedf1;margin-right:4px}header{padding:36px 0 26px}h1{font-size:clamp(29px,5vw,46px);letter-spacing:-.04em;margin:0 0 8px}p{margin:0;color:#515969}.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:19px;font-size:14px}.panel{background:white;border:1px solid #e4e7ef;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #20233208}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px}.tabs,.actions{display:flex;flex-wrap:wrap;gap:8px}button,input{font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;border:1px solid #dce0ea;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#262938;color:white;border-color:#262938}button:disabled{opacity:.6;cursor:wait}input{max-width:100%}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:14px 16px;border-top:1px solid #edf0f5}th{background:#fafbfe;color:#515969;font-size:14px}td:first-child{color:#687082;width:82px}td:nth-child(2){font-weight:600;overflow-wrap:anywhere}td:nth-child(n+3){white-space:nowrap;font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}td:last-child{font-weight:750;color:#ac1e41}td a{color:inherit}small{display:block;color:#606879;font-size:13px;font-weight:400}footer{padding:14px 0 28px;font-size:14px;color:#515969}@media(max-width:520px){main,nav div{padding-inline:12px}header{padding-top:24px}th,td{padding:11px 8px}td:first-child{width:auto}}
 </style>
 <nav><div><span class="mark" aria-hidden="true"></span>竞品选品</div></nav>
 <main>
-<header><h1>小红书电子资料销量榜</h1><p>每类收录 10 条，按公开榜单的昨日动销排序。</p><div class="meta"><span class="pill" id="mode">正在读取</span><span id="source"></span><span id="updated"></span></div></header>
+<header><h1>小红书电子资料销量榜</h1><p>每类收录 10 条，按公开榜单的昨日动销排序。</p><div class="meta"><span id="updated"></span></div></header>
 <section class="panel" aria-label="商品销量排名">
 <div class="toolbar"><div class="tabs" id="tabs" aria-label="资料类别"></div><div class="actions"><input id="query" type="search" placeholder="搜索资料标题" aria-label="搜索资料标题"><button id="refresh">刷新数据</button></div></div>
 <table><thead><tr><th scope="col">序号</th><th scope="col">资料标题</th><th scope="col">售价</th><th scope="col" id="metric">销量</th></tr></thead><tbody id="rows"></tbody></table>
@@ -210,8 +210,6 @@ function renderRows() {
 }
 
 function render() {
-  byId('mode').textContent = data.mode === 'demo' ? '演示数据' : '公开样本快照';
-  byId('source').textContent = '来源 '+data.source;
   byId('updated').textContent = data.updatedAt ? '数据更新 '+time.format(new Date(data.updatedAt))+'（香港时间）' : '暂无真实数据更新时间';
   byId('metric').textContent = data.metric;
   renderTabs();
@@ -237,12 +235,12 @@ async function refresh() {
   byId('refresh').disabled = true;
   try {
     if (location.protocol === 'file:') {
-      message = '当前展示已保存的数据快照。';
+      message = '';
     } else {
       const response = await fetch(config.url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
       if (!response.ok) throw new Error('读取失败');
       data = validate(await response.json());
-      message = '近 7 天同口径数据不足，当前展示来源发布的昨日动销。';
+      message = '';
     }
   } catch {
     message = '数据刷新失败，当前展示上一次可用数据';
