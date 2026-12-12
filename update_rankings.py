@@ -82,3 +82,10 @@ if len(daily_maps) == 7:
                   for row in [item for item in totals if item["category"] == category][:10]]
     }
 target.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+
+page = Path("index.html").read_text(encoding="utf-8")
+embedded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+page, count = re.subn(r"const snapshot = .*?;(\s*const currency)", lambda match: "const snapshot = "+embedded+";"+match[1], page, count=1, flags=re.S)
+if count != 1:
+    raise SystemExit("Cannot locate embedded ranking snapshot")
+Path("index.html").write_text(page, encoding="utf-8")
