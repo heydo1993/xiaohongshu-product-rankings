@@ -1,0 +1,14 @@
+name: Check ranking sources
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read public rankings
+        run: |
+          for category in education jobs; do
+            curl --fail --silent --show-error --location --max-time 20 "https://xiaohongshubangdan.com/${category}/" --output "${category}.html"
+            grep -q 'data-v=' "${category}.html"
+          done
