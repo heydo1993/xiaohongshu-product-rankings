@@ -8,9 +8,9 @@
 </style>
 <nav><div><span class="mark" aria-hidden="true"></span>竞品选品</div></nav>
 <main>
-<header><h1>小红书电子资料销量榜</h1><p>每类收录 10 条，按公开榜单的昨日动销排序。</p><div class="meta"><span id="updated"></span></div></header>
+<header><h1>小红书电子资料销量榜</h1><p>每类最多展示 10 条，按所选周期的动销排序。</p><div class="meta"><span id="updated"></span></div></header>
 <section class="panel" aria-label="商品销量排名">
-<div class="toolbar"><div class="tabs" id="tabs" aria-label="资料类别"></div><div class="actions"><input id="query" type="search" placeholder="搜索资料标题" aria-label="搜索资料标题"><button id="refresh">刷新数据</button></div></div>
+<div class="toolbar"><div class="tabs" aria-label="统计周期"><button id="daily">昨日动销</button><button id="weekly">近 7 天动销</button></div></div><div class="toolbar"><div class="tabs" id="tabs" aria-label="资料类别"></div><div class="actions"><input id="query" type="search" placeholder="搜索资料标题" aria-label="搜索资料标题"><button id="refresh">刷新数据</button></div></div>
 <table><thead><tr><th scope="col">序号</th><th scope="col">资料标题</th><th scope="col">售价</th><th scope="col" id="metric">销量</th></tr></thead><tbody id="rows"></tbody></table>
 </section>
 <footer id="status" role="status"></footer>
@@ -155,12 +155,14 @@ const snapshot = {
 const currency = new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
 const time = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Hong_Kong',dateStyle:'medium',timeStyle:'medium'});
 let data = snapshot;
+let weekly = false;
+const currentItems = () => weekly ? data.weekly?.items ?? [] : data.items;
 let category = null;
 let loading = false;
 let message = '';
 
 function renderTabs() {
-  const categories = [...new Set(data.items.map(item => item.category))];
+  const categories = [...new Set(currentItems().map(item => item.category))];
   if (!categories.includes(category)) category = null;
   byId('tabs').replaceChildren(...[null,...categories].map(value => {
     const button = document.createElement('button');
@@ -177,7 +179,7 @@ function renderTabs() {
 
 function renderRows() {
   const query = byId('query').value.trim().toLocaleLowerCase('zh-CN');
-  const items = data.items.filter(item => (!category || item.category === category) &&
+  const items = currentItems().filter(item => (!category || item.category === category) &&
     item.title.toLocaleLowerCase('zh-CN').includes(query)).sort((left,right) => right.sales-left.sales);
   const rows = byId('rows');
   rows.replaceChildren();
@@ -204,14 +206,19 @@ function renderRows() {
   if (!items.length) {
     const cell = rows.insertRow().insertCell();
     cell.colSpan = 4;
-    cell.textContent = '没有符合条件的商品。';
+    cell.textContent = weekly && !data.weekly
+      ? '连续日榜已积累 '+(data.historyDays ?? 0)+' / 7 天。'
+      : '没有符合条件的商品。';
   }
   byId('status').textContent = [message, '共 '+items.length+' 条'].filter(Boolean).join(' · ');
 }
 
 function render() {
   byId('updated').textContent = data.updatedAt ? '数据更新 '+time.format(new Date(data.updatedAt))+'（香港时间）' : '暂无真实数据更新时间';
-  byId('metric').textContent = data.metric;
+  byId('daily').setAttribute('aria-pressed', String(!weekly));
+  byId('weekly').setAttribute('aria-pressed', String(weekly));
+  byId('metric').textContent = weekly ? '近 7 天动销' : data.metric;
+  if (weekly && data.weekly) byId('updated').textContent += ' · 统计期 '+data.weekly.start+' 至 '+data.weekly.end;
   renderTabs();
   renderRows();
 }
@@ -251,6 +258,8 @@ async function refresh() {
   }
 }
 
+byId('daily').onclick = () => { weekly = false; render(); };
+byId('weekly').onclick = () => { weekly = true; render(); };
 byId('query').addEventListener('input',renderRows);
 byId('refresh').addEventListener('click',refresh);
 render();
